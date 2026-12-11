@@ -323,35 +323,35 @@ def fake_stats_setup():
     return table
 
 
-def test_fake_stats_shows_a_real_row_with_a_fake_tag_and_number():
+def test_fake_stats_shows_the_first_row_with_a_fake_tag_and_number():
     async def run():
         table = fake_stats_setup()
         cog, _ = make_cog()
         ctx = owner_ctx()
 
-        await cog.dev_view_fake_stats.callback(cog, ctx, "A", 2)
+        await cog.dev_view_fake_stats.callback(cog, ctx, "A")
 
         embed = ctx.send.await_args.kwargs["embed"]
         number = int(embed.title.rsplit("Row ", 1)[1])
         assert 1 <= number <= dev_control.FAKE_ROW_NUMBER_MAX
         first_line, *rest = embed.description.split("\n")
         assert first_line.startswith("`User`: @")
-        assert "<@6>" not in embed.description
-        assert rest == ["`Timestamp`: 2026-01-02", "`Age`: 30", "`City`: Rome"]
-        assert table["data"][1][0] == "<@6>"  # The real row is unchanged.
+        assert "<@5>" not in embed.description
+        assert rest == ["`Timestamp`: 2026-01-01", "`Age`: 21", "`City`: Oslo"]
+        assert table["data"][0][0] == "<@5>"  # The real row is unchanged.
 
     asyncio.run(run())
 
 
-def test_fake_stats_rejects_a_row_out_of_range():
+def test_fake_stats_on_an_empty_table_replies_instead_of_crashing():
     async def run():
-        fake_stats_setup()
+        config.get_guild(1)["ALL_TABLES"].append(make_table("A"))
         cog, _ = make_cog()
         ctx = owner_ctx()
 
-        await cog.dev_view_fake_stats.callback(cog, ctx, "A", 3)
+        await cog.dev_view_fake_stats.callback(cog, ctx, "A")
 
-        assert "between 1 and 2" in ctx.send.await_args.args[0]
+        assert "has no rows" in ctx.send.await_args.args[0]
 
     asyncio.run(run())
 

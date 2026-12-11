@@ -415,8 +415,8 @@ class Dev_Control(commands.Cog):
 
 
     @commands.command(name="view-fake-stats")
-    async def dev_view_fake_stats(self, ctx, name: str, row: int = None):
-        """Show a real row with a fake row number (1-200) and a fake username in the User cell."""
+    async def dev_view_fake_stats(self, ctx, name: str):
+        """Show the table's first row with a fake row number (1-200) and a fake username in the User cell."""
         await delete_invocation(ctx)
 
         table = find_table(ctx.guild.id, name) if ctx.guild else None
@@ -428,16 +428,8 @@ class Dev_Control(commands.Cog):
             await ctx.send(f"{ERROR} ``Table`` ``{name}`` ``has no rows.``")
             return
 
-        if row is None:
-            source = random.choice(table["data"])
-        elif 1 <= row <= len(table["data"]):
-            source = table["data"][row - 1]
-        else:
-            await ctx.send(f"{ERROR} ``Row number must be between 1 and {len(table['data'])}.``")
-            return
-
         # A copy, so the real row in the table is never changed.
-        fake_row = [fake_username(), *source[1:]]
+        fake_row = [fake_username(), *table["data"][0][1:]]
         fake_number = random.randint(1, FAKE_ROW_NUMBER_MAX)
 
         await send_row_pages(
