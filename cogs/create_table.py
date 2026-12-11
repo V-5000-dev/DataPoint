@@ -24,6 +24,9 @@ class Create_Table(commands.Cog):
         if any(t["name"] == name for t in guild_settings["ALL_TABLES"]):
             await respond(ctx_or_interaction, f"{ERROR} ``A table with the name`` ``{name}`` ``already exists.``")
             return
+        if " " in name:
+            await respond(ctx_or_interaction, f"{ERROR} ``Table names cannot have spaces.``")
+            return
         if len(guild_settings["ALL_TABLES"]) >= 20:
             await respond(ctx_or_interaction, f"{ERROR} ``The maximum of 20 tables has been reached.``")
             return

@@ -83,7 +83,9 @@ class RenameTable_Input(discord.ui.Modal, title="Rename Table"):
         if error:
             await interaction.response.send_message(f"{ERROR} ``{error}``", ephemeral=True)
             return
-
+        if " " in name:
+            await respond(ctx_or_interaction, f"{ERROR} ``Table names cannot have spaces.``")
+            return
         if any(t["name"] == name for t in guild_settings["ALL_TABLES"] if t is not self.table):
             await interaction.response.send_message(
                 f"{ERROR} ``A table named`` ``{name}`` ``already exists.``", ephemeral=True
