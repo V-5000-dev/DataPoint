@@ -70,6 +70,9 @@ def test_a_large_table_pages_within_limits():
 
 
 def test_table_name_rules():
-    assert utils.table_name_error("Valid name") is None
+    assert utils.table_name_error("Valid_name") is None
     assert utils.table_name_error("")
     assert utils.table_name_error("x" * 51)
+    assert utils.table_name_error("has space")
+    assert utils.table_name_error("has\ttab")
+    assert utils.table_name_error("no break")

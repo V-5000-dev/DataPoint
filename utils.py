@@ -134,6 +134,8 @@ def table_name_error(name: str) -> str | None:
         return "Table names cannot be empty."
     if len(name) > MAX_TABLE_NAME_LENGTH:
         return f"Table names cannot be longer than {MAX_TABLE_NAME_LENGTH} characters."
+    if any(c.isspace() for c in name):
+        return "Table names cannot have spaces."
     return None
 
 
