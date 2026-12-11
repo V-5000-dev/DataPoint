@@ -3,6 +3,7 @@ import io
 import logging
 import math
 import os
+import random
 import sys
 import json
 import time
@@ -13,7 +14,7 @@ from discord.ext import commands, tasks
 from config import CHECK, ERROR, PERMISSON
 import config
 import utils
-from utils import apply_guild_data, save_settings
+from utils import apply_guild_data, find_table, format_row, save_settings, send_row_pages
 
 OWNER_ID = 1057431766568284360
 ROLE_ID_TO_ADD = 1327919872843452426
@@ -35,6 +36,26 @@ FLAT_FORMAT_KEYS = {
     "ALL_TABLES",
     "COMMAND_PREFIX",
 }
+
+
+FAKE_ROW_NUMBER_MAX = 200
+FAKE_NAME_FIRST = (
+    "shadow", "night", "frost", "pixel", "lunar", "silent", "crimson", "neon", "storm", "echo",
+    "rapid", "cosmic", "iron", "velvet", "ghost", "solar", "toxic", "golden", "quiet", "wild",
+)
+FAKE_NAME_SECOND = (
+    "fox", "wolf", "byte", "raven", "tiger", "blade", "viper", "hawk", "panda", "drift",
+    "spark", "nova", "otter", "comet", "lynx", "owl", "shark", "ember", "moth", "bear",
+)
+
+
+def fake_username() -> str:
+    """A made-up Discord-style username tag, such as "@neonviper42" or "@frost_otter"."""
+    first, second = random.choice(FAKE_NAME_FIRST), random.choice(FAKE_NAME_SECOND)
+    name = random.choice((f"{first}{second}", f"{first}_{second}", f"{first}.{second}"))
+    if random.random() < 0.6:
+        name += str(random.randint(1, 999))
+    return f"@{name}"
 
 
 def looks_like_flat_format(data: dict) -> bool:
@@ -392,6 +413,36 @@ class Dev_Control(commands.Cog):
             file=discord.File(io.BytesIO(listing.encode("utf-8")), filename="listing.txt")
         )
 
+
+    @commands.command(name="view-fake-stats")
+    async def dev_view_fake_stats(self, ctx, name: str, row: int = None):
+        """Show a real row with a fake row number (1-200) and a fake username in the User cell."""
+        await delete_invocation(ctx)
+
+        table = find_table(ctx.guild.id, name) if ctx.guild else None
+        if table is None:
+            await ctx.send(f"{ERROR} ``Table`` ``{name}`` ``not found.``")
+            return
+
+        if not table["data"]:
+            await ctx.send(f"{ERROR} ``Table`` ``{name}`` ``has no rows.``")
+            return
+
+        if row is None:
+            source = random.choice(table["data"])
+        elif 1 <= row <= len(table["data"]):
+            source = table["data"][row - 1]
+        else:
+            await ctx.send(f"{ERROR} ``Row number must be between 1 and {len(table['data'])}.``")
+            return
+
+        # A copy, so the real row in the table is never changed.
+        fake_row = [fake_username(), *source[1:]]
+        fake_number = random.randint(1, FAKE_ROW_NUMBER_MAX)
+
+        await send_row_pages(
+            ctx, f"Table: {name} | Row {fake_number}", [format_row(table["column_names"], fake_row)]
+        )
 
     @commands.command(name="restore-settings")
     #(Coded with Claude)
